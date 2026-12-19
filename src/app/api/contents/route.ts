@@ -155,7 +155,7 @@ export async function PATCH(req: Request) {
   const quantity = Number(body.quantity);
   const unit = body.unitCost === null || body.unitCost === undefined ? null : Number(body.unitCost);
   const cost = unit ?? (existing.listedPrice ? Number(existing.listedPrice) : null);
-  if (cost === null || !Number.isFinite(cost) || cost < 0) {
+  if (cost === null || !Number.isFinite(cost) || cost <= 0) {
     return NextResponse.json({ error: "Enter a unit cost before adding the line." }, { status: 422 });
   }
   await prisma.contentsItem.update({
