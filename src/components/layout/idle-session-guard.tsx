@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { signOut } from "next-auth/react";
+import { readSuiteStatus, suiteSignOut, touchSuiteSession } from "@/lib/suite-client";
 
 /** Sign out after this long with no interaction. */
 const IDLE_MS = 15 * 60 * 1000;
@@ -24,15 +25,22 @@ export function IdleSessionGuard() {
     let lastActivity = Date.now();
     const touch = () => {
       lastActivity = Date.now();
+      if (navigator.onLine) void touchSuiteSession();
     };
     const check = () => {
       if (!navigator.onLine) {
-        touch();
+        lastActivity = Date.now();
         return;
       }
-      if (Date.now() - lastActivity >= IDLE_MS) {
-        void signOut({ callbackUrl: "/login?reason=idle" });
-      }
+      void readSuiteStatus().then((status) => {
+        if (status.configured) {
+          if (!status.active) void suiteSignOut("/login?reason=idle");
+          return;
+        }
+        if (Date.now() - lastActivity >= IDLE_MS) {
+          void signOut({ callbackUrl: "/login?reason=idle" });
+        }
+      });
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") check();

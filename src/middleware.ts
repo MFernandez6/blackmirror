@@ -1,13 +1,22 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import { suiteCookiePresent } from "@/lib/suite-cookie";
 
 export default withAuth(
-  function middleware() {
+  function middleware(req) {
+    const token = req.nextauth.token;
+    if ((!token || token.revoked) && suiteCookiePresent(req.cookies)) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/api/suite/continue";
+      url.search = `?callbackUrl=${encodeURIComponent(`${req.nextUrl.pathname}${req.nextUrl.search}`)}`;
+      return NextResponse.redirect(url);
+    }
     return NextResponse.next();
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token && !token.revoked,
+      authorized: ({ token, req }) =>
+        (!!token && !token.revoked) || suiteCookiePresent(req.cookies),
     },
     pages: {
       signIn: "/login",

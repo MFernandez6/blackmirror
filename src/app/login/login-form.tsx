@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { BlackmirrorMark } from "@/components/brand/blackmirror-mark";
 import { BlacklineLogo } from "@/components/brand/blackline-mark";
+import { establishSuiteSession } from "@/lib/suite-client";
 
 const BLACKBOX_ORIGIN = (process.env.NEXT_PUBLIC_BLACKBOX_URL || "https://box.blacklinepublicadjusters.com").replace(/\/$/, "");
 const BLACKBOX_ACCOUNT_URL = `${BLACKBOX_ORIGIN}/account`;
@@ -58,6 +59,7 @@ export default function LoginForm() {
       if (res.error === "MFA_INVALID") setOtp("");
       return;
     }
+    await establishSuiteSession();
     router.push("/inspections");
     router.refresh();
   }
